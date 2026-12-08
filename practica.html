@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Oficial - Análisis de Datos usando IA</title>
+    <!-- Carga de Tailwind CSS para estructura responsiva y utilidades -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos formales y académicos personalizados */
+        body {
+            background-color: #d9d9d9; /* Fondo gris formal */
+            color: #000000; /* Letras negras */
+            font-family: 'Georgia', 'Times New Roman', serif;
+        }
+        .font-sans-formal {
+            font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+        }
+        /* Estilo formal para inputs radio y checkbox */
+        input[type="radio"], input[type="checkbox"] {
+            accent-color: #1f2937;
+            width: 1.15rem;
+            height: 1.15rem;
+            cursor: pointer;
+        }
+        input[type="radio"]:disabled, input[type="checkbox"]:disabled {
+            cursor: not-allowed;
+        }
+        /* Estado deshabilitado del cuestionario */
+        .quiz-disabled {
+            opacity: 0.85;
+            background-color: #e5e7eb !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between py-6 px-4 sm:px-6 lg:px-8">
+
+    <!-- Contenedor Principal del Examen -->
+    <main class="max-w-3xl w-full mx-auto bg-[#f3f4f6] border-2 border-[#4b5563] rounded shadow-md overflow-hidden">
+        
+        <!-- Encabezado Académico -->
+        <header class="bg-[#e5e7eb] border-b-2 border-[#4b5563] p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <p class="text-xs uppercase tracking-widest text-[#374151] font-sans-formal font-semibold">
+                        Evaluación Teórico-Práctica
+                    </p>
+                    <h1 class="text-xl sm:text-2xl font-bold text-black mt-1">
+                        Análisis de Datos usando Inteligencia Artificial
+                    </h1>
+                </div>
+
+                <!-- Control de Tiempo -->
+                <div id="timer-box" class="bg-[#d1d5db] border border-[#374151] rounded px-4 py-2 text-center sm:text-right shrink-0">
+                    <span class="block text-xs uppercase tracking-wider text-black font-sans-formal font-semibold">
+                        Tiempo Restante
+                    </span>
+                    <span id="timer-display" class="text-2xl font-bold font-sans-formal text-black tabular-nums">
+                        10:00
+                    </span>
+                </div>
+            </div>
+
+            <!-- Barra de Progreso y Estado -->
+            <div class="mt-5 pt-4 border-t border-[#9ca3af] flex flex-wrap items-center justify-between gap-2 font-sans-formal text-sm">
+                <div class="font-semibold text-black">
+                    <span id="question-counter">Pregunta 1 de 10</span>
+                    <span id="status-badge" class="hidden ml-3 px-2.5 py-0.5 text-xs uppercase font-bold bg-[#374151] text-white rounded">
+                        Cuestionario Finalizado (Solo Lectura)
+                    </span>
+                </div>
+                <div id="answered-counter" class="text-[#1f2937]">
+                    Respondidas: 0 / 10
+                </div>
+            </div>
+            <!-- Barra visual de progreso -->
+            <div class="w-full bg-[#d1d5db] h-2 rounded-full mt-2 overflow-hidden border border-[#9ca3af]">
+                <div id="progress-bar" class="bg-[#1f2937] h-full transition-all duration-300" style="width: 10%;"></div>
+            </div>
+        </header>
+
+        <!-- Área de la Pregunta Activa -->
+        <section id="question-container" class="p-6 sm:p-8 bg-[#f9fafb] min-h-[340px] flex flex-col justify-between transition-colors">
+            <div>
+                <!-- Etiqueta del tipo de pregunta -->
+                <div class="mb-3 flex items-center justify-between">
+                    <span id="question-type-badge" class="inline-block bg-[#e5e7eb] border border-[#6b7280] text-black text-xs font-sans-formal font-bold uppercase px-3 py-1 rounded">
+                        Selección Simple
+                    </span>
+                    <span id="question-rule-hint" class="text-xs text-[#374151] font-sans-formal italic">
+                        Seleccione una única opción.
+                    </span>
+                </div>
+
+                <!-- Enunciado de la pregunta -->
+                <h2 id="question-text" class="text-lg sm:text-xl font-bold text-black leading-relaxed mb-6">
+                    Cargando pregunta...
+                </h2>
+
+                <!-- Contenedor de Opciones -->
+                <div id="options-list" class="space-y-3 font-sans-formal" role="group" aria-labelledby="question-text">
+                    <!-- Las opciones se renderizan dinámicamente mediante JS -->
+                </div>
+            </div>
+
+            <!-- Nota informativa en modo revisión -->
+            <div id="review-notice" class="hidden mt-6 p-3 bg-[#e5e7eb] border-l-4 border-[#1f2937] text-xs font-sans-formal text-black">
+                El cuestionario ha concluido. Puede navegar entre las preguntas para revisar las opciones que seleccionó, pero ya no es posible modificarlas.
+            </div>
+        </section>
+
+        <!-- Barra de Navegación Inferior -->
+        <footer class="bg-[#e5e7eb] border-t-2 border-[#4b5563] px-6 py-4 flex flex-wrap items-center justify-between gap-4 font-sans-formal">
+            <button 
+                id="btn-prev" 
+                type="button"
+                class="px-5 py-2.5 bg-[#d1d5db] hover:bg-[#9ca3af] disabled:opacity-40 disabled:hover:bg-[#d1d5db] disabled:cursor-not-allowed text-black font-semibold border border-[#374151] rounded transition-colors cursor-pointer">
+                &larr; Anterior
+            </button>
+
+            <div class="flex items-center gap-3 ml-auto">
+                <button 
+                    id="btn-next" 
+                    type="button"
+                    class="px-6 py-2.5 bg-[#374151] hover:bg-[#1f2937] text-white font-semibold border border-black rounded transition-colors cursor-pointer">
+                    Siguiente &rarr;
+                </button>
+
+                <button 
+                    id="btn-submit" 
+                    type="button"
+                    class="hidden px-6 py-2.5 bg-[#111827] hover:bg-black text-white font-bold border border-black rounded shadow-sm transition-colors cursor-pointer">
+                    Enviar respuestas
+                </button>
+
+                <button 
+                    id="btn-reopen-modal" 
+                    type="button"
+                    class="hidden px-5 py-2.5 bg-[#374151] hover:bg-[#1f2937] text-white font-semibold border border-black rounded transition-colors cursor-pointer">
+                    Ver Calificación
+                </button>
+            </div>
+        </footer>
+    </main>
+
+    <!-- Pie de página institucional -->
+    <p class="text-center text-xs text-[#374151] font-sans-formal mt-4">
+        Sistema de Evaluación Académica &bull; Todos los derechos reservados
+    </p>
+
+    <!-- Diálogo Modal Formal de Resultados -->
+    <div id="result-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="bg-[#f3f4f6] border-2 border-[#1f2937] rounded max-w-md w-full shadow-2xl overflow-hidden">
+            <!-- Cabecera del Modal -->
+            <div class="bg-[#e5e7eb] border-b border-[#4b5563] px-6 py-4">
+                <h3 id="modal-title" class="text-xl font-bold text-black">
+                    Resultado de la Evaluación
+                </h3>
+                <p id="modal-subtitle" class="text-xs font-sans-formal text-[#374151] mt-0.5">
+                    Cuestionario completado satisfactoriamente.
+                </p>
+            </div>
+
+            <!-- Cuerpo del Modal con Puntaje -->
+            <div class="p-6 text-black space-y-4">
+                <div id="timeout-alert" class="hidden p-3 bg-[#d1d5db] border border-[#374151] rounded text-sm font-sans-formal font-semibold text-black">
+                    Aviso: El tiempo reglamentario de 10 minutos ha finalizado. El cuestionario se ha cerrado automáticamente.
+                </div>
+
+                <div class="bg-[#e5e7eb] border border-[#6b7280] rounded p-5 text-center">
+                    <span class="block text-xs uppercase tracking-wider font-sans-formal font-semibold text-[#374151]">
+                        Puntaje Obtenido
+                    </span>
+                    <div class="text-4xl font-bold font-sans-formal text-black my-2">
+                        <span id="score-obtained">0</span> <span class="text-2xl font-normal">de 10</span>
+                    </div>
+                    <div class="text-base font-sans-formal font-semibold text-black">
+                        Porcentaje de acierto: <span id="score-percentage">0%</span>
+                    </div>
+                </div>
+
+                <div class="border-t border-[#9ca3af] pt-3 font-sans-formal text-sm space-y-1">
+                    <div class="flex justify-between">
+                        <span class="text-[#374151]">Estado de evaluación:</span>
+                        <span id="evaluation-status" class="font-bold text-black">Aprobado</span>
+                    </div>
+                    <div class="flex justify-between">
+                        <span class="text-[#374151]">Preguntas respondidas:</span>
+                        <span id="modal-answered-count" class="font-semibold text-black">0 de 10</span>
+                    </div>
+                </div>
+
+                <p id="feedback-message" class="text-sm leading-relaxed text-[#1f2937] pt-1">
+                    Retroalimentación académica.
+                </p>
+            </div>
+
+            <!-- Pie del Modal con Acciones -->
+            <div class="bg-[#e5e7eb] border-t border-[#4b5563] px-6 py-4 flex flex-col sm:flex-row justify-end gap-3 font-sans-formal">
+                <button 
+                    id="btn-review" 
+                    type="button"
+                    class="px-4 py-2 bg-[#d1d5db] hover:bg-[#9ca3af] text-black font-semibold border border-[#374151] rounded transition-colors cursor-pointer">
+                    Revisar mis respuestas
+                </button>
+                <button 
+                    id="btn-restart" 
+                    type="button"
+                    class="px-4 py-2 bg-[#1f2937] hover:bg-black text-white font-semibold border border-black rounded transition-colors cursor-pointer">
+                    Reiniciar intento
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Banco de preguntas del curso: "Análisis de Datos usando Inteligencia Artificial"
+         * Nota: La propiedad `correct` almacena los índices de las respuestas correctas
+         * y nunca se renderiza en el DOM ni se revela al estudiante.
+         */
+        const quizData = [
+            {
+                id: 1,
+                type: "single",
+                question: "En la fase de limpieza y preparación de datos, ¿cuál es una ventaja principal de utilizar algoritmos de Inteligencia Artificial frente a reglas estáticas tradicionales?",
+                options: [
+                    "La detección automática de anomalías complejas y patrones no lineales en grandes volúmenes de datos.",
+                    "La eliminación definitiva de la necesidad de validar la calidad de los datos de origen.",
+                    "La reducción automática del tamaño físico de los servidores de bases de datos.",
+                    "La garantía matemática de que todos los valores nulos representan ceros absolutos."
+                ],
+                correct: [0]
+            },
+            {
+                id: 2,
+                type: "multiple",
+                question: "¿Cuáles de las siguientes técnicas corresponden a procesos de Ingeniería de Características (Feature Engineering) asistidos por aprendizaje automático?",
+                options: [
+                    "Creación de embeddings vectoriales a partir de texto no estructurado.",
+                    "Reducción de dimensionalidad mediante Análisis de Componentes Principales (PCA) o autoencoders.",
+                    "Diseño de la interfaz gráfica de usuario (UI) para el informe ejecutivo.",
+                    "Codificación de variables categóricas de alta cardinalidad mediante target encoding."
+                ],
+                correct: [0, 1, 3]
+            },
+            {
+                id: 3,
+                type: "single",
+                question: "Al emplear Modelos Grandes de Lenguaje (LLMs) para realizar Análisis Exploratorio de Datos (EDA) mediante generación de código, ¿qué riesgo crítico debe mitigar el analista?",
+                options: [
+                    "Que el modelo utilice exclusivamente lenguaje ensamblador para calcular promedios.",
+                    "Las alucinaciones del modelo, como inventar nombres de columnas o aplicar supuestos estadísticos incorrectos.",
+                    "La imposibilidad de procesar archivos en formato CSV o JSON.",
+                    "Que los gráficos generados consuman toda la memoria RAM del monitor."
+                ],
+                correct: [1]
+            },
+            {
+                id: 4,
+                type: "single",
+                question: "¿Qué ocurre cuando un modelo predictivo entrenado para análisis de ventas presenta un fenómeno de sobreajuste (overfitting)?",
+                options: [
+                    "El modelo es demasiado simple y no logra capturar la tendencia básica de los datos.",
+                    "El modelo memoriza el ruido y las particularidades del conjunto de entrenamiento, fallando al generalizar con datos nuevos.",
+                    "El tiempo de entrenamiento es inferior a un segundo.",
+                    "El modelo ignora por completo las variables numéricas."
+                ],
+                correct: [1]
+            },
+            {
+                id: 5,
+                type: "multiple",
+                question: "Seleccione las prácticas recomendadas al redactar instrucciones (prompts) para que una IA analice un conjunto de datos tabulares:",
+                options: [
+                    "Especificar claramente el esquema de datos, tipos de variables y contexto del negocio.",
+                    "Solicitar validación paso a paso (Chain-of-Thought) antes de emitir conclusiones estadísticas.",
+                    "Compartir contraseñas de bases de datos y datos personales sensibles sin anonimizar en modelos públicos.",
+                    "Definir el formato exacto de salida esperado (por ejemplo, tabla resumen o código Python reproducible)."
+                ],
+                correct: [0, 1, 3]
+            },
+            {
+                id: 6,
+                type: "single",
+                question: "Si el objetivo de un análisis de datos es agrupar clientes según su comportamiento de compra sin disponer de etiquetas previas, ¿qué enfoque de IA es el más adecuado?",
+                options: [
+                    "Aprendizaje supervisado de regresión lineal.",
+                    "Aprendizaje no supervisado mediante algoritmos de clustering (como K-Means o DBSCAN).",
+                    "Aprendizaje por refuerzo profundo aplicado a videojuegos.",
+                    "Clasificación binaria mediante árboles de decisión etiquetados."
+                ],
+                correct: [1]
+            },
+            {
+                id: 7,
+                type: "multiple",
+                question: "En el ámbito de la ética y gobernanza de datos con IA, ¿qué factores pueden introducir sesgos algorítmicos en los resultados analíticos?",
+                options: [
+                    "Datos históricos de entrenamiento que reflejan desigualdades o prejuicios previos.",
+                    "Subrepresentación de ciertos grupos demográficos en la muestra analizada.",
+                    "El uso de pantallas con resolución estándar durante el análisis.",
+                    "Selección de variables proxy que correlacionan indirectamente con atributos protegidos."
+                ],
+                correct: [0, 1, 3]
+            },
+            {
+                id: 8,
+                type: "single",
+                question: "¿Qué métrica es más apropiada para evaluar un modelo de clasificación de fraude bancario donde las transacciones fraudulentas representan apenas el 0.5% del total (clases altamente desbalanceadas)?",
+                options: [
+                    "Únicamente la exactitud global (Accuracy).",
+                    "La matriz de confusión junto con Precisión, Exhaustividad (Recall) y el puntaje F1 (F1-Score).",
+                    "El error cuadrático medio (MSE).",
+                    "El coeficiente de determinación R²."
+                ],
+                correct: [1]
+            },
+            {
+                id: 9,
+                type: "single",
+                question: "¿Cuál es la función principal de la arquitectura RAG (Generación Aumentada por Recuperación) aplicada a la analítica empresarial con IA?",
+                options: [
+                    "Comprimir imágenes satelitales en formato JPEG.",
+                    "Conectar un modelo de lenguaje con bases de conocimiento y documentos internos actualizados para fundamentar sus respuestas.",
+                    "Reemplazar el protocolo SQL por comandos de voz sin validación.",
+                    "Aumentar la velocidad de reloj del procesador gráfico."
+                ],
+                correct: [1]
+            },
+            {
+                id: 10,
+                type: "multiple",
+                question: "¿Qué medidas garantizan la reproducibilidad y trazabilidad en un flujo de trabajo de análisis de datos asistido por IA?",
+                options: [
+                    "Fijar semillas aleatorias (random seeds) en los algoritmos de partición y modelado.",
+                    "Versionar tanto los conjuntos de datos como los scripts y prompts utilizados.",
+                    "Eliminar el historial de ejecuciones una vez obtenido el primer gráfico.",
+                    "Documentar las versiones de las librerías y modelos de IA empleados."
+                ],
+                correct: [0, 1, 3]
+            }
+        ];
+
+        // Estado global de la aplicación
+        const TOTAL_TIME_SECONDS = 10 * 60; // 10 minutos (600 segundos)
+        let currentQuestionIndex = 0;
+        let userAnswers = new Array(quizData.length).fill(null); // Almacena arrays de índices seleccionados
+        let timeRemaining = TOTAL_TIME_SECONDS;
+        let timerInterval = null;
+        let isQuizDisabled = false;
+
+        // Referencias a elementos del DOM
+        const timerDisplay = document.getElementById("timer-display");
+        const timerBox = document.getElementById("timer-box");
+        const questionCounter = document.getElementById("question-counter");
+        const answeredCounter = document.getElementById("answered-counter");
+        const progressBar = document.getElementById("progress-bar");
+        const statusBadge = document.getElementById("status-badge");
+        
+        const questionContainer = document.getElementById("question-container");
+        const questionTypeBadge = document.getElementById("question-type-badge");
+        const questionRuleHint = document.getElementById("question-rule-hint");
+        const questionText = document.getElementById("question-text");
+        const optionsList = document.getElementById("options-list");
+        const reviewNotice = document.getElementById("review-notice");
+
+        const btnPrev = document.getElementById("btn-prev");
+        const btnNext = document.getElementById("btn-next");
+        const btnSubmit = document.getElementById("btn-submit");
+        const btnReopenModal = document.getElementById("btn-reopen-modal");
+
+        const resultModal = document.getElementById("result-modal");
+        const modalSubtitle = document.getElementById("modal-subtitle");
+        const timeoutAlert = document.getElementById("timeout-alert");
+        const scoreObtainedEl = document.getElementById("score-obtained");
+        const scorePercentageEl = document.getElementById("score-percentage");
+        const evaluationStatusEl = document.getElementById("evaluation-status");
+        const modalAnsweredCountEl = document.getElementById("modal-answered-count");
+        const feedbackMessageEl = document.getElementById("feedback-message");
+        const btnReview = document.getElementById("btn-review");
+        const btnRestart = document.getElementById("btn-restart");
+
+        /**
+         * Inicia o reinicia el temporizador de cuenta regresiva
+         */
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                if (isQuizDisabled) {
+                    clearInterval(timerInterval);
+                    return;
+                }
+
+                timeRemaining--;
+                updateTimerDisplay();
+
+                if (timeRemaining <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeExpired();
+                }
+            }, 1000);
+        }
+
+        /**
+         * Formatea y actualiza el reloj en pantalla (MM:SS)
+         */
+        function updateTimerDisplay() {
+            const minutes = Math.floor(Math.max(0, timeRemaining) / 60);
+            const seconds = Math.max(0, timeRemaining) % 60;
+            const formatted = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            timerDisplay.textContent = formatted;
+
+            // Alerta visual sobria cuando queda menos de 1 minuto
+            if (timeRemaining <= 60 && !isQuizDisabled) {
+                timerBox.classList.remove("bg-[#d1d5db]");
+                timerBox.classList.add("bg-[#9ca3af]", "border-black");
+            } else {
+                timerBox.classList.add("bg-[#d1d5db]");
+                timerBox.classList.remove("bg-[#9ca3af]", "border-black");
+            }
+        }
+
+        /**
+         * Renderiza la pregunta actual y sus opciones en pantalla
+         */
+        function renderQuestion() {
+            const currentQ = quizData[currentQuestionIndex];
+            const totalQ = quizData.length;
+
+            // Actualizar contadores y barra de progreso
+            questionCounter.textContent = `Pregunta ${currentQuestionIndex + 1} de ${totalQ}`;
+            const progressPercent = ((currentQuestionIndex + 1) / totalQ) * 100;
+            progressBar.style.width = `${progressPercent}%`;
+            updateAnsweredCount();
+
+            // Configurar etiquetas según tipo de pregunta
+            if (currentQ.type === "single") {
+                questionTypeBadge.textContent = "Selección Simple";
+                questionRuleHint.textContent = "Seleccione una única respuesta correcta.";
+            } else {
+                questionTypeBadge.textContent = "Selección Múltiple";
+                questionRuleHint.textContent = "Seleccione todas las opciones correctas para obtener el punto.";
+            }
+
+            // Enunciado
+            questionText.textContent = `${currentQuestionIndex + 1}. ${currentQ.question}`;
+
+            // Limpiar y construir opciones
+            optionsList.innerHTML = "";
+            const savedSelection = userAnswers[currentQuestionIndex] || [];
+
+            currentQ.options.forEach((optionText, idx) => {
+                const isChecked = savedSelection.includes(idx);
+                const inputType = currentQ.type === "single" ? "radio" : "checkbox";
+                const inputName = `question_${currentQ.id}`;
+                const inputId = `q_${currentQ.id}_opt_${idx}`;
+
+                const label = document.createElement("label");
+                label.setAttribute("for", inputId);
+                label.className = `flex items-start gap-3.5 p-4 border rounded transition-colors select-none ${
+                    isChecked 
+                        ? "bg-[#e5e7eb] border-[#1f2937] font-medium" 
+                        : "bg-white border-[#9ca3af] hover:bg-[#f3f4f6]"
+                } ${isQuizDisabled ? "cursor-not-allowed opacity-85" : "cursor-pointer"}`;
+
+                const input = document.createElement("input");
+                input.type = inputType;
+                input.name = inputName;
+                input.id = inputId;
+                input.value = idx;
+                input.checked = isChecked;
+                input.disabled = isQuizDisabled;
+                input.className = "mt-0.5 shrink-0";
+
+                input.addEventListener("change", () => {
+                    if (isQuizDisabled) return;
+                    handleOptionSelect(idx, currentQ.type);
+                });
+
+                const span = document.createElement("span");
+                span.className = "text-sm sm:text-base text-black leading-snug";
+                span.textContent = optionText;
+
+                label.appendChild(input);
+                label.appendChild(span);
+                optionsList.appendChild(label);
+            });
+
+            // Actualizar estado de los botones de navegación
+            updateNavigationButtons();
+        }
+
+        /**
+         * Guarda la selección del usuario en el estado
+         */
+        function handleOptionSelect(optionIndex, type) {
+            if (type === "single") {
+                userAnswers[currentQuestionIndex] = [optionIndex];
+            } else {
+                let currentSelections = userAnswers[currentQuestionIndex] ? [...userAnswers[currentQuestionIndex]] : [];
+                if (currentSelections.includes(optionIndex)) {
+                    currentSelections = currentSelections.filter(i => i !== optionIndex);
+                } else {
+                    currentSelections.push(optionIndex);
+                }
+                userAnswers[currentQuestionIndex] = currentSelections.length > 0 ? currentSelections.sort() : null;
+            }
+            renderQuestion();
+        }
+
+        /**
+         * Actualiza el contador de preguntas que tienen al menos una opción marcada
+         */
+        function updateAnsweredCount() {
+            const count = userAnswers.filter(ans => Array.isArray(ans) && ans.length > 0).length;
+            answeredCounter.textContent = `Respondidas: ${count} / ${quizData.length}`;
+            return count;
+        }
+
+        /**
+         * Controla visibilidad y estado de Anterior, Siguiente y Enviar respuestas
+         */
+        function updateNavigationButtons() {
+            const isFirst = currentQuestionIndex === 0;
+            const isLast = currentQuestionIndex === quizData.length - 1;
+
+            btnPrev.disabled = isFirst;
+
+            if (isQuizDisabled) {
+                btnNext.classList.toggle("hidden", isLast);
+                btnSubmit.classList.add("hidden");
+                btnReopenModal.classList.remove("hidden");
+            } else {
+                btnReopenModal.classList.add("hidden");
+                if (isLast) {
+                    btnNext.classList.add("hidden");
+                    btnSubmit.classList.remove("hidden");
+                } else {
+                    btnNext.classList.remove("hidden");
+                    btnSubmit.classList.add("hidden");
+                }
+            }
+        }
+
+        /**
+         * Calcula la puntuación final comparando respuestas del alumno con la clave interna
+         */
+        function calculateScore() {
+            let score = 0;
+
+            quizData.forEach((question, index) => {
+                const selected = userAnswers[index];
+                if (!selected || selected.length === 0) return;
+
+                const correct = question.correct;
+
+                if (question.type === "single") {
+                    if (selected.length === 1 && selected[0] === correct[0]) {
+                        score += 1;
+                    }
+                } else if (question.type === "multiple") {
+                    // Deben coincidir exactamente todas las opciones correctas sin extras
+                    if (selected.length === correct.length) {
+                        const sortedSelected = [...selected].sort((a, b) => a - b);
+                        const sortedCorrect = [...correct].sort((a, b) => a - b);
+                        const isExactMatch = sortedSelected.every((val, idx) => val === sortedCorrect[idx]);
+                        if (isExactMatch) {
+                            score += 1;
+                        }
+                    }
+                }
+            });
+
+            return score;
+        }
+
+        /**
+         * Deshabilita el cuestionario y muestra el modal de resultados
+         */
+        function finishQuiz(isTimeout = false) {
+            if (isQuizDisabled) return;
+
+            isQuizDisabled = true;
+            clearInterval(timerInterval);
+
+            // Aplicar estilos visuales de bloqueo
+            questionContainer.classList.add("quiz-disabled");
+            statusBadge.classList.remove("hidden");
+            reviewNotice.classList.remove("hidden");
+
+            // Re-renderizar la pregunta actual para deshabilitar los inputs
+            renderQuestion();
+
+            // Calcular métricas
+            const score = calculateScore();
+            const total = quizData.length;
+            const percentage = Math.round((score / total) * 100);
+            const answeredCount = updateAnsweredCount();
+            const passed = percentage >= 70;
+
+            // Poblar el diálogo modal
+            scoreObtainedEl.textContent = score;
+            scorePercentageEl.textContent = `${percentage}%`;
+            modalAnsweredCountEl.textContent = `${answeredCount} de ${total}`;
+
+            if (isTimeout) {
+                timeoutAlert.classList.remove("hidden");
+                modalSubtitle.textContent = "El tiempo límite ha expirado.";
+            } else {
+                timeoutAlert.classList.add("hidden");
+                modalSubtitle.textContent = "Sus respuestas han sido registradas y evaluadas.";
+            }
+
+            if (passed) {
+                evaluationStatusEl.textContent = "APROBADO";
+                feedbackMessageEl.textContent = "Ha demostrado un dominio sólido de los fundamentos y técnicas de análisis de datos asistido por Inteligencia Artificial.";
+            } else {
+                evaluationStatusEl.textContent = "NO APROBADO (Mínimo requerido: 70%)";
+                feedbackMessageEl.textContent = "Se recomienda repasar los conceptos de preparación de datos, validación de modelos, ingeniería de prompts y ética en IA antes de un nuevo intento.";
+            }
+
+            // Mostrar el diálogo
+            resultModal.classList.remove("hidden");
+        }
+
+        /**
+         * Manejador cuando el cronómetro llega a 00:00
+         */
+        function handleTimeExpired() {
+            timeRemaining = 0;
+            updateTimerDisplay();
+            finishQuiz(true);
+        }
+
+        /**
+         * Reinicia completamente el cuestionario para un nuevo intento
+         */
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = new Array(quizData.length).fill(null);
+            timeRemaining = TOTAL_TIME_SECONDS;
+            isQuizDisabled = false;
+
+            questionContainer.classList.remove("quiz-disabled");
+            statusBadge.classList.add("hidden");
+            reviewNotice.classList.add("hidden");
+            resultModal.classList.add("hidden");
+
+            renderQuestion();
+            startTimer();
+        }
+
+        // Eventos de botones
+        btnPrev.addEventListener("click", () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+            }
+        });
+
+        btnNext.addEventListener("click", () => {
+            if (currentQuestionIndex < quizData.length - 1) {
+                currentQuestionIndex++;
+                renderQuestion();
+            }
+        });
+
+        btnSubmit.addEventListener("click", () => {
+            finishQuiz(false);
+        });
+
+        btnReview.addEventListener("click", () => {
+            resultModal.classList.add("hidden");
+        });
+
+        btnReopenModal.addEventListener("click", () => {
+            resultModal.classList.remove("hidden");
+        });
+
+        btnRestart.addEventListener("click", () => {
+            restartQuiz();
+        });
+
+        // Inicialización al cargar la ventana
+        window.onload = function () {
+            renderQuestion();
+            startTimer();
+        };
+    </script>
+</body>
+</html>

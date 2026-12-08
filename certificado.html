@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Certificación | Plaza y Zamora Sistemas</title>
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="css/main.css">
+</head>
+<body>
+
+    <!-- Encabezado y Navegación -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="brand-logo">
+                <img src="img/logo.png" alt="Logo Plaza y Zamora Sistemas" class="logo-img">
+                Plaza y Zamora Sistemas
+            </a>
+            
+            <button class="nav-toggle" id="navToggle" aria-label="Abrir Menú">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <nav class="nav-menu" id="navMenu">
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    
+                    <!-- Menú Desplegable: Productos -->
+                    <li class="dropdown">
+                        <a href="productos.html" class="dropdown-toggle">
+                            Productos <i class="fa-solid fa-chevron-down"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a href="productos.html#HotSpotPortal">PortalSpot</a></li>
+                            <li><a href="productos.html#HotSpotTimer">HotSpot Timer</a></li>
+                            <li><a href="productos.html#librodiario">Libro diario contable</a></li>
+                            <li><a href="productos.html#juegos">Juegos y entretenimiento</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Menú Desplegable: Cursos -->
+                    <li class="dropdown">
+                        <a href="cursos.html" class="dropdown-toggle">
+                            Cursos <i class="fa-solid fa-chevron-down"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a href="cursos.html#android">Programación Android</a></li>
+                            <li><a href="cursos.html#microsoft">Tecnologías Microsoft .NET</a></li>
+                            <li><a href="cursos.html#java">Desarrollo JAVA</a></li>
+                            <li><a href="cursos.html#php">Programación Web PHP</a></li>
+                            <li><a href="cursos.html#javascript">Programación JavaScript</a></li>
+                            <li><a href="cursos.html#linux">Administración Linux</a></li>
+                        </ul>
+                    </li>
+
+                    <li><a href="certificado.html" class="active">Certificación</a></li>
+                    <li><a href="contacto.html" class="btn-nav">Contacto</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Sección Principal / Hero -->
+    <section class="hero">
+        <div class="container hero-content">
+            <h1>No basta con tener el conocimiento, con un certificado se le abrirán las puertas a mejores oportunidades laborales</h1>
+            <p>Valide sus habilidades técnicas con respaldo verificable.</p>
+        </div>
+    </section>
+
+    <!-- Contenido Principal -->
+    <main class="container main-layout">
+        
+        <!-- Contenido Central -->
+        <div class="content-area">
+            
+            <!-- Tarjeta 1: Respaldo y Autenticación QR -->
+            <article class="card">
+                <div class="card-icon"><i class="fa-solid fa-qrcode"></i></div>
+                <div class="card-body">
+                    <h2>Certificación con Autenticación QR</h2>
+                    <p>Obtenga una certificación con autenticación qr para respaldar el conocimiento adquirido. Esto le permite actualizar su perfil curricular, agilizar el proceso de verificación y validar su nivel de experticia en la tecnología que ha aprendido.</p>
+                    <p style="margin-top: 0.75rem;">El código qr incluido en el certificado llevará a una página donde se verán los datos del alumno junto con los datos del curso aprobado, fecha y puntaje obtenido</p>
+                </div>
+            </article>
+
+            <!-- Tarjeta 2: Dinámica de la Evaluación -->
+            <article class="card">
+                <div class="card-icon"><i class="fa-solid fa-clock"></i></div>
+                <div class="card-body">
+                    <h2>Proceso de Evaluación en Línea</h2>
+                    <p>El proceso de certificación cubre hacer una evaluación en línea de una (1) hora de duración, con preguntas de selección simple o múltiple. Una vez se compruebe la aprobación de la evaluación se hará la entrega del certificado. El alumno debe tomar sus previsiones para cubrir toda la hora de la evaluación, esto para evitar que termine la evaluacion de forma abrupta</p>
+                    <p style="margin-top: 0.75rem;">
+                        Si desea una práctica para ver la dinámica de la evaluación, 
+                        haga clic <a href="practica.html" target="_blank" style="color: var(--accent-hover); font-weight: 700; text-decoration: underline;">aquí</a>
+                    </p>
+                </div>
+            </article>
+
+            <!-- Tarjeta 3: Inversión y Proceso de Pago -->
+            <article class="card card-highlight">
+                <div class="card-icon"><i class="fa-solid fa-credit-card"></i></div>
+                <div class="card-body">
+                    <h2>Derecho a Evaluación y Pago</h2>
+                    <p>El derecho a presentar la evaluación para obtener el certificado, tiene un costo de 15$ al cambio BCV, con solo hacer un pago móvil y enviando el número de referencia.</p>
+                    <p style="margin-top: 0.75rem;">
+                        Proceda con el pago del certificado 
+                        haciendo clic <a href="pago-certificado.html" style="color: var(--accent-hover); font-weight: 700; text-decoration: underline;">aquí</a>
+                    </p>
+                    <p style="margin-top: 0.75rem;">Una vez verificado el pago, recibirá un correo con el enlace a la evaluación</p>
+                </div>
+            </article>
+
+        </div>
+
+        <!-- Barra Lateral (Sidebar) -->
+        <aside class="sidebar">
+            <div class="sidebar-card">
+                <h3><i class="fa-solid fa-users"></i> Quiénes Somos</h3>
+                <p>Somos profesionales en el área de sistemas con experiencia en desarrollo de aplicaciones para moviles y estaciones de trabajo, Servidores y arquitecturas multicapa (Windows, Linux, Unix y Android). Especialistas en Servicios Web SOAP/REST y bases de datos Oracle, SQL Server, PostgreSQL, MySQL y SQLite.</p>
+                
+                <div class="qr-container">
+                    <img src="img/qr_code.png" alt="Código QR de contacto" class="qr-code"/>
+                    <span>Escanea para guardar contacto</span>
+                </div>
+            </div>
+
+            <div class="sidebar-card contact-box">
+                <h3><i class="fa-solid fa-address-book"></i> Canales Directos</h3>
+                <ul class="contact-list">
+                    <li><i class="fa-solid fa-phone"></i> <strong>0412 914 50 76</strong></li>
+                    <li><i class="fa-solid fa-envelope"></i> plazayzamorasistemas@gmail.com</li>
+                </ul>
+            </div>
+        </aside>
+
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <p>&copy; 2026 Plaza y Zamora Sistemas. Todos los derechos reservados.</p>
+            <p>Teléfono: <strong>0412 914 50 76</strong></p>
+        </div>
+    </footer>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
