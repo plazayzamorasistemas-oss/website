@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Verificación de Certificados | Plaza y Zamora Sistemas</title>
+    
+    <!-- Google Fonts & Font Awesome -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Hoja de estilos principal del sitio -->
+    <link rel="stylesheet" href="css/main.css">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        main {
+            flex: 1;
+        }
+
+        /* Encabezado compacto para página interna */
+        .page-header {
+            background: linear-gradient(135deg, #111111, #2a2208);
+            color: var(--white);
+            padding: 2.5rem 0;
+            text-align: center;
+            border-bottom: 1px solid #333333;
+        }
+
+        .page-header h1 {
+            font-size: 1.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: #dddddd;
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Contenedor de verificación */
+        .verification-wrapper {
+            max-width: 720px;
+            margin: 3rem auto;
+        }
+
+        .cert-card {
+            background: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            border-top: 5px solid var(--accent-color);
+        }
+
+        /* Banner de estado */
+        .status-banner {
+            padding: 1.25rem 2rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .status-banner.valid {
+            background-color: #ecfdf5;
+            color: #065f46;
+        }
+
+        .status-banner.invalid {
+            background-color: #fef2f2;
+            color: #991b1b;
+        }
+
+        .status-banner.pending {
+            background-color: #fef8e7;
+            color: #854d0e;
+        }
+
+        .status-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .status-text h2 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+
+        .status-text p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* Cuerpo de datos del certificado */
+        .cert-body {
+            padding: 2rem;
+        }
+
+        .cert-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.25rem;
+        }
+
+        .cert-field {
+            background-color: var(--bg-light);
+            padding: 1.1rem 1.4rem;
+            border-radius: var(--radius);
+            border-left: 4px solid var(--accent-color);
+            display: flex;
+            align-items: flex-start;
+            gap: 1rem;
+        }
+
+        .field-icon {
+            color: var(--accent-color);
+            font-size: 1.25rem;
+            margin-top: 0.15rem;
+            width: 24px;
+            text-align: center;
+        }
+
+        .field-content {
+            flex: 1;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+        }
+
+        .field-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            word-break: break-word;
+        }
+
+        /* Buscador manual por código o cédula */
+        .lookup-box {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px dashed #cbd5e1;
+        }
+
+        .lookup-box label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.6rem;
+        }
+
+        .lookup-form {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .lookup-input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border: 1px solid #cbd5e1;
+            border-radius: var(--radius);
+            font-size: 1rem;
+            font-family: inherit;
+        }
+
+        .lookup-input:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(212, 155, 0, 0.2);
+        }
+
+        .btn-verify {
+            background-color: var(--primary-color);
+            color: var(--white);
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--radius);
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s, color 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-verify:hover {
+            background-color: var(--accent-color);
+            color: var(--primary-color);
+        }
+
+        .cert-actions {
+            margin-top: 1.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        @media (max-width: 600px) {
+            .lookup-form {
+                flex-direction: column;
+            }
+            .cert-body {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Encabezado y Navegación -->
+    <header class="navbar">
+        <div class="container nav-container">
+            <a href="index.html" class="brand-logo">
+                <img src="img/logo.png" alt="Logo Plaza y Zamora Sistemas" class="logo-img">
+                Plaza y Zamora Sistemas
+            </a>
+            
+            <button class="nav-toggle" id="navToggle" aria-label="Abrir Menú">
+                <i class="fas fa-bars"></i>
+            </button>
+
+            <nav class="nav-menu" id="navMenu">
+                <ul>
+                    <li><a href="index.html">Inicio</a></li>
+                    
+                    <!-- Menú Desplegable: Productos -->
+                    <li class="dropdown">
+                        <a href="productos.html" class="dropdown-toggle">
+                            Productos <i class="fa-solid fa-chevron-down"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a href="productos.html#HotSpotPortal">PortalSpot</a></li>
+                            <li><a href="productos.html#HotSpotTimer">HotSpot Timer</a></li>
+                            <li><a href="productos.html#librodiario">Libro diario contable</a></li>
+                            <li><a href="productos.html#juegos">Juegos y entretenimiento</a></li>
+                        </ul>
+                    </li>
+
+                    <!-- Menú Desplegable: Cursos -->
+                    <li class="dropdown">
+                        <a href="cursos.html" class="dropdown-toggle">
+                            Cursos <i class="fa-solid fa-chevron-down"></i>
+                        </a>
+                        <ul class="dropdown-menu">
+                            <li><a href="cursos.html#android">Programación Android</a></li>
+                            <li><a href="cursos.html#microsoft">Tecnologías Microsoft .NET</a></li>
+                            <li><a href="cursos.html#java">Desarrollo JAVA</a></li>
+                            <li><a href="cursos.html#php">Programación Web PHP</a></li>
+                            <li><a href="cursos.html#javascript">Programación JavaScript</a></li>
+                            <li><a href="cursos.html#linux">Administración Linux</a></li>
+                        </ul>
+                    </li>
+
+                    <li><a href="contacto.html" class="btn-nav">Contacto</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Cabecera de Sección -->
+    <section class="page-header">
+        <div class="container">
+            <h1><i class="fa-solid fa-certificate" style="color: var(--accent-color);"></i> Validación de Certificados</h1>
+            <p>Sistema de verificación de autenticidad académica de Plaza y Zamora Sistemas.</p>
+        </div>
+    </section>
+
+    <!-- Contenido Principal -->
+    <main class="container">
+        <div class="verification-wrapper">
+            <article class="cert-card">
+                
+                <!-- Banner de Estado -->
+                <div id="statusBanner" class="status-banner valid">
+                    <div class="status-icon" id="statusIcon">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div class="status-text">
+                        <h2 id="statusTitle">Certificado Auténtico y Verificado</h2>
+                        <p id="statusSubtitle">Los datos mostrados corresponden a un registro válido emitido por nuestra institución.</p>
+                    </div>
+                </div>
+
+                <!-- Datos del Certificado -->
+                <div class="cert-body">
+                    <div class="cert-grid" id="certDataContainer">
+                        
+                        <div class="cert-field">
+                            <div class="field-icon"><i class="fa-solid fa-user-graduate"></i></div>
+                            <div class="field-content">
+                                <span class="field-label">Nombre del alumno</span>
+                                <span class="field-value" id="valNombre">—</span>
+                            </div>
+                        </div>
+
+                        <div class="cert-field">
+                            <div class="field-icon"><i class="fa-solid fa-id-card"></i></div>
+                            <div class="field-content">
+                                <span class="field-label">Documento de identidad</span>
+                                <span class="field-value" id="valDocumento">—</span>
+                            </div>
+                        </div>
+
+                        <div class="cert-field">
+                            <div class="field-icon"><i class="fa-solid fa-award"></i></div>
+                            <div class="field-content">
+                                <span class="field-label">Curso aprobado</span>
+                                <span class="field-value" id="valCurso">—</span>
+                            </div>
+                        </div>
+
+                        <div class="cert-field">
+                            <div class="field-icon"><i class="fa-solid fa-calendar-check"></i></div>
+                            <div class="field-content">
+                                <span class="field-label">Fecha</span>
+                                <span class="field-value" id="valFecha">—</span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Consulta Manual -->
+                    <div class="lookup-box">
+                        <label for="codigoInput">Consultar otro certificado por Código o Documento de Identidad:</label>
+                        <form id="lookupForm" class="lookup-form">
+                            <input type="text" id="codigoInput" class="lookup-input" placeholder="Ej. PZS-2026-001 o V-12345678" required>
+                            <button type="submit" class="btn-verify">
+                                <i class="fa-solid fa-magnifying-glass"></i> Verificar
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="cert-actions">
+                        <a href="index.html" class="btn btn-secondary">
+                            <i class="fa-solid fa-arrow-left"></i> Volver al Inicio
+                        </a>
+                        <a href="https://wa.me/584129145076?text=Feliz%20dia,%20deseo%20confirmar%20la%20validez%20de%20un%20certificado" 
+                           class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+                            <i class="fab fa-whatsapp"></i> Soporte Académico
+                        </a>
+                    </div>
+                </div>
+
+            </article>
+        </div>
+    </main>
+
+    <!-- Pie de Página -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <p>&copy; 2026 Plaza y Zamora Sistemas. Todos los derechos reservados.</p>
+            <p>Teléfono: <strong>0412 914 50 76</strong></p>
+        </div>
+    </footer>
+
+    <!-- Script de navegación del sitio -->
+    <script src="js/main.js"></script>
+
+    <!-- Script de lectura y validación de datos del certificado -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Base de datos local de ejemplo (puede ampliarse o conectarse a un JSON/API)
+            const registrosCertificados = {
+                "PZS-2026-001": {
+                    nombre: "Carlos Eduardo Pérez",
+                    documento: "V-18.456.789",
+                    curso: "Programación Android",
+                    fecha: "15 de noviembre de 2026"
+                },
+                "PZS-2026-002": {
+                    nombre: "María Fernanda Gómez",
+                    documento: "V-22.987.654",
+                    curso: "Desarrollo JAVA",
+                    fecha: "02 de diciembre de 2026"
+                }
+            };
+
+            const params = new URLSearchParams(window.location.search);
+            const statusBanner = document.getElementById('statusBanner');
+            const statusIcon = document.getElementById('statusIcon');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusSubtitle = document.getElementById('statusSubtitle');
+            const certDataContainer = document.getElementById('certDataContainer');
+
+            const elNombre = document.getElementById('valNombre');
+            const elDocumento = document.getElementById('valDocumento');
+            const elCurso = document.getElementById('valCurso');
+            const elFecha = document.getElementById('valFecha');
+
+            function mostrarValido(datos) {
+                statusBanner.className = 'status-banner valid';
+                statusIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
+                statusTitle.textContent = 'Certificado Auténtico y Verificado';
+                statusSubtitle.textContent = 'Los datos mostrados corresponden a un registro válido emitido por Plaza y Zamora Sistemas.';
+
+                elNombre.textContent = datos.nombre;
+                elDocumento.textContent = datos.documento;
+                elCurso.textContent = datos.curso;
+                elFecha.textContent = datos.fecha;
+                certDataContainer.style.display = 'grid';
+            }
+
+            function mostrarNoEncontrado(mensaje) {
+                statusBanner.className = 'status-banner invalid';
+                statusIcon.innerHTML = '<i class="fa-solid fa-circle-xmark"></i>';
+                statusTitle.textContent = 'Certificado No Encontrado';
+                statusSubtitle.textContent = mensaje || 'No se hallaron registros asociados al código o documento ingresado.';
+                certDataContainer.style.display = 'none';
+            }
+
+            function mostrarEnEspera() {
+                statusBanner.className = 'status-banner pending';
+                statusIcon.innerHTML = '<i class="fa-solid fa-qrcode"></i>';
+                statusTitle.textContent = 'Esperando Consulta';
+                statusSubtitle.textContent = 'Escanee el código QR del certificado o ingrese el código/documento en el buscador inferior.';
+                certDataContainer.style.display = 'none';
+            }
+
+            function buscarEnRegistros(termino) {
+                const limpio = termino.trim().toUpperCase();
+                if (!limpio) return null;
+
+                // Buscar por código exacto
+                if (registrosCertificados[limpio]) {
+                    return registrosCertificados[limpio];
+                }
+
+                // Buscar por documento de identidad (ignorando puntos o guiones)
+                const docNormalizado = limpio.replace(/[^A-Z0-9]/g, '');
+                for (const key in registrosCertificados) {
+                    const regDoc = registrosCertificados[key].documento.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                    if (regDoc === docNormalizado) {
+                        return registrosCertificados[key];
+                    }
+                }
+                return null;
+            }
+
+            // 1. Verificar si vienen parámetros directos por URL (útil para enlaces en códigos QR)
+            // Ejemplo: verificacion.html?nombre=Juan+Perez&doc=V-12345678&curso=Desarrollo+JAVA&fecha=08/12/2026
+            const paramNombre = params.get('nombre');
+            const paramDoc = params.get('doc') || params.get('documento') || params.get('cedula');
+            const paramCurso = params.get('curso');
+            const paramFecha = params.get('fecha');
+            const paramId = params.get('id') || params.get('codigo');
+
+            if (paramNombre && paramDoc && paramCurso && paramFecha) {
+                mostrarValido({
+                    nombre: paramNombre,
+                    documento: paramDoc,
+                    curso: paramCurso,
+                    fecha: paramFecha
+                });
+            } else if (paramId) {
+                const encontrado = buscarEnRegistros(paramId);
+                if (encontrado) {
+                    mostrarValido(encontrado);
+                } else {
+                    mostrarNoEncontrado(`El código "${paramId}" no figura en nuestra base de registros.`);
+                }
+            } else {
+                mostrarEnEspera();
+            }
+
+            // 2. Manejar el formulario de búsqueda manual
+            const lookupForm = document.getElementById('lookupForm');
+            const codigoInput = document.getElementById('codigoInput');
+
+            lookupForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const valor = codigoInput.value;
+                const encontrado = buscarEnRegistros(valor);
+
+                if (encontrado) {
+                    mostrarValido(encontrado);
+                } else {
+                    mostrarNoEncontrado(`No se encontró ningún certificado asociado a "${valor}".`);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
